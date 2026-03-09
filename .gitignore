@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Virtual environments
+venv/
+.venv/
+ENV/
+
+# Environment variables / secrets
+.env
+.env.*
+
+# Databases and runtime data
+*.db
+*.sqlite
+data/
+resume.pdf
+system_prompt.txt
+
+# Streamlit
+.streamlit/
+
+# Playwright
+playwright/.local-browsers
+
+# Logs
+*.log
+
+# IDE / Editors
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+
+tmp/

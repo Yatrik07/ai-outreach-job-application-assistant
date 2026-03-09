@@ -1,0 +1,7 @@
+streamlit
+pandas
+playwright
+python-dotenv
+google-generativeai
+PyPDF2
+pyperclip
