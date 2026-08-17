@@ -16,8 +16,13 @@ resume.pdf
 system_prompt.txt
 outreach_history.db
 data/
+runtime/
 *.db
 *.sqlite
+*.sqlite3
+app.log
+brave_data_profile/
+tmp/
 
 # Logs
 *.log
@@ -33,6 +38,13 @@ Thumbs.db
 # Git
 .git
 .gitignore
+.agents/
+.codex/
 
 # Node (if added later)
 node_modules/
+
+# Docs / assets not needed in runtime image
+screneshots/
+test_brave.py
+run_assistant.bat

@@ -27,6 +27,10 @@ system_prompt.txt
 # Playwright
 playwright/.local-browsers
 
+# Browser profiles — these hold live logged-in session cookies. Never commit them.
+brave_data_profile/
+browser_profile/
+
 # Logs
 *.log
 

@@ -1,38 +1,52 @@
-# Base image
 FROM python:3.11-slim
 
-# Set working directory
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    APP_DATA_DIR=/app/runtime/data \
+    APP_ENV_FILE=/app/runtime/.env \
+    STREAMLIT_SERVER_HEADLESS=true \
+    STREAMLIT_BROWSER_GATHER_USAGE_STATS=false \
+    STREAMLIT_SERVER_PORT=8501 \
+    STREAMLIT_SERVER_ADDRESS=0.0.0.0
+
 WORKDIR /app
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    build-essential \
-    curl \
-    git \
-    && rm -rf /var/lib/apt/lists/*
+# Browser-tab attach needs a browser on the host, so the container never runs one.
+# Chromium and its shared-library stack are intentionally not installed here — that
+# is roughly half the image size for a feature the container cannot use. The
+# screenshot and manual extraction modes work without it.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        curl \
+        ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
 
-# Copy requirements first
-COPY requirements.txt .
+COPY requirements.txt ./
 
-# Install python dependencies
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
 
-# Install playwright browsers
-RUN playwright install chromium
-RUN playwright install-deps chromium
+# The legacy PyQt desktop UI (main.py, ui/) is not copied — it needs PyQt6, which is
+# not a dependency of the Streamlit app, and it cannot run headless in a container.
+COPY config ./config
+COPY modules ./modules
+COPY utils ./utils
+COPY streamlit_app.py ./streamlit_app.py
+COPY LICENSE ./LICENSE
+COPY readme.md ./readme.md
 
-# Copy project files
-COPY . .
+RUN mkdir -p /app/runtime/data/resumes && \
+    useradd --create-home --shell /bin/bash appuser && \
+    chown -R appuser:appuser /app
 
-# Streamlit config
-ENV PYTHONUNBUFFERED=1
-ENV STREAMLIT_SERVER_HEADLESS=true
+USER appuser
 
-# Expose port
+VOLUME ["/app/runtime"]
+
 EXPOSE 8501
 
-# Health check
-HEALTHCHECK CMD curl --fail http://localhost:8501/_stcore/health || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+  CMD curl --fail http://localhost:8501/_stcore/health || exit 1
 
-# Run app
-CMD ["streamlit", "run", "streamlit_app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+CMD ["streamlit", "run", "streamlit_app.py"]

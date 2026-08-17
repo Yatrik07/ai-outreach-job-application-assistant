@@ -1,7 +1,16 @@
-streamlit
-pandas
-playwright
-python-dotenv
-google-generativeai
-PyPDF2
-pyperclip
+# Pinned so a rebuild months from now behaves like today's install.
+streamlit==1.55.0
+pandas==2.3.3
+# Reads the titles of the browser tabs you already have open (Windows only).
+uiautomation==2.0.29
+python-dotenv==1.0.1
+google-generativeai==0.8.6
+PyPDF2==3.0.1
+Pillow==10.1.0
+
+# Paste a screenshot straight from the clipboard instead of saving a file first.
+streamlit-paste-button==0.1.2
+
+# Real MX lookups for address verification. Without it the verifier falls back to
+# an A-record check, which still works but is less accurate.
+dnspython==2.8.0
